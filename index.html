@@ -1,0 +1,298 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Цветы к 8 Марта</title>
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+*{margin:0;padding:0;box-sizing:border-box;font-family:'Montserrat',sans-serif}
+body{background:#fff5f9;color:#222}
+
+header{
+background:linear-gradient(135deg,#ff2f92,#ff85c2);
+color:#fff;
+text-align:center;
+padding:90px 20px
+}
+
+header h1{font-size:42px;margin-bottom:15px;font-weight:800}
+header p{margin-bottom:20px;font-size:18px}
+
+.timer{
+background:#fff;
+color:#ff2f92;
+display:inline-block;
+padding:12px 25px;
+border-radius:30px;
+font-weight:700;
+margin-bottom:20px
+}
+
+.btn{
+display:inline-block;
+background:#fff;
+color:#ff2f92;
+padding:14px 30px;
+border-radius:30px;
+text-decoration:none;
+font-weight:700;
+cursor:pointer;
+transition:0.3s
+}
+
+.btn:hover{transform:scale(1.05)}
+
+section{padding:70px 20px;max-width:1100px;margin:auto}
+.section-title{text-align:center;font-size:30px;margin-bottom:40px}
+
+.products{
+display:grid;
+grid-template-columns:repeat(auto-fit,minmax(260px,1fr));
+gap:30px
+}
+
+.card{
+background:#fff;
+border-radius:20px;
+padding:20px;
+text-align:center;
+box-shadow:0 15px 35px rgba(0,0,0,0.08);
+transition:0.3s
+}
+
+.card:hover{transform:translateY(-8px)}
+
+.card img{
+width:100%;
+height:250px;
+object-fit:cover;
+border-radius:15px;
+margin-bottom:15px
+}
+
+.price{
+font-size:22px;
+font-weight:800;
+color:#ff2f92;
+margin:10px 0
+}
+
+footer{
+background:#ff2f92;
+color:#fff;
+text-align:center;
+padding:30px
+}
+
+.admin-toggle{
+position:fixed;
+bottom:20px;
+right:20px;
+background:#222;
+color:#fff;
+padding:12px 20px;
+border-radius:30px;
+cursor:pointer;
+z-index:1000
+}
+
+.admin-panel{
+position:fixed;
+top:0;
+right:-100%;
+width:350px;
+height:100%;
+background:#fff;
+box-shadow:-5px 0 20px rgba(0,0,0,0.1);
+padding:20px;
+transition:0.4s;
+overflow:auto;
+z-index:999
+}
+
+.admin-panel.active{right:0}
+
+input,button{
+width:100%;
+padding:10px;
+margin:6px 0;
+border-radius:10px;
+border:1px solid #ddd;
+font-size:14px
+}
+
+button{
+background:#ff2f92;
+color:#fff;
+border:none;
+cursor:pointer
+}
+
+button:hover{opacity:0.9}
+
+.close-btn{
+background:#222
+}
+
+.admin-product{
+background:#f9f9f9;
+padding:10px;
+border-radius:10px;
+margin-bottom:10px
+}
+
+.delete-btn{
+background:#444;
+margin-top:5px
+}
+</style>
+</head>
+<body>
+
+<header>
+<h1>Цветы к 8 Марта</h1>
+<p>Успей заказать до повышения цен</p>
+<div class="timer" id="timer"></div>
+<a href="#catalog" class="btn">Выбрать букет</a>
+</header>
+
+<section id="catalog">
+<h2 class="section-title">Популярные букеты</h2>
+<div class="products" id="productList"></div>
+</section>
+
+<footer>
+<p>Доставка за 2 часа | Тел: +7 777 000 00 00</p>
+</footer>
+
+<div class="admin-toggle" onclick="toggleAdmin()">Админ</div>
+
+<div class="admin-panel" id="adminPanel">
+<button class="close-btn" type="button" onclick="toggleAdmin()">Закрыть</button>
+<h2>Админка</h2>
+
+<div id="loginBlock">
+<input type="text" id="login" placeholder="Логин">
+<input type="password" id="password" placeholder="Пароль">
+<button type="button" onclick="login()">Войти</button>
+</div>
+
+<div id="adminContent" style="display:none">
+<h3>Добавить букет</h3>
+<input type="text" id="name" placeholder="Название">
+<input type="text" id="price" placeholder="Цена">
+<input type="text" id="image" placeholder="Ссылка на фото">
+<button type="button" onclick="addProduct()">Добавить</button>
+
+<h3 style="margin-top:20px">Удалить букет</h3>
+<div id="adminProductList"></div>
+</div>
+
+</div>
+
+<script>
+
+let products = JSON.parse(localStorage.getItem("products")) || [
+{name:"Нежные розы",price:"12000 ₸",image:"https://images.unsplash.com/photo-1490750967868-88aa4486c946"},
+{name:"Весенние тюльпаны",price:"8500 ₸",image:"https://images.unsplash.com/photo-1526045612212-70caf35c14df"},
+{name:"Авторский микс",price:"15000 ₸",image:"https://images.unsplash.com/photo-1509042239860-f550ce710b93"}
+];
+
+function render(){
+let list=document.getElementById("productList");
+let adminList=document.getElementById("adminProductList");
+
+list.innerHTML="";
+adminList.innerHTML="";
+
+products.forEach((p,index)=>{
+list.innerHTML+=`
+<div class="card">
+<img src="${p.image}">
+<h3>${p.name}</h3>
+<div class="price">${p.price}</div>
+<a href="https://wa.me/77770000000" class="btn">Заказать</a>
+</div>`;
+
+adminList.innerHTML+=`
+<div class="admin-product">
+<strong>${p.name}</strong>
+<div>${p.price}</div>
+<button class="delete-btn" type="button" onclick="deleteProduct(${index})">Удалить</button>
+</div>`;
+});
+
+localStorage.setItem("products",JSON.stringify(products));
+}
+
+render();
+
+function toggleAdmin(){
+document.getElementById("adminPanel").classList.toggle("active");
+}
+
+function login(){
+let login=document.getElementById("login").value;
+let pass=document.getElementById("password").value;
+
+if(login==="admin" && pass==="1234"){
+document.getElementById("loginBlock").style.display="none";
+document.getElementById("adminContent").style.display="block";
+}
+}
+
+function addProduct(){
+let name=document.getElementById("name").value.trim();
+let price=document.getElementById("price").value.trim();
+let image=document.getElementById("image").value.trim();
+
+if(!name || !price || !image){
+alert("Заполни все поля");
+return;
+}
+
+products.push({name:name,price:price,image:image});
+render();
+
+document.getElementById("name").value="";
+document.getElementById("price").value="";
+document.getElementById("image").value="";
+
+toggleAdmin();
+}
+
+function deleteProduct(index){
+products.splice(index,1);
+render();
+}
+
+let endTime=new Date().getTime()+4*60*60*1000;
+
+function updateTimer(){
+let now=new Date().getTime();
+let distance=endTime-now;
+
+if(distance<=0){
+document.getElementById("timer").innerHTML="Цены повышены";
+return;
+}
+
+let h=Math.floor((distance%(1000*60*60*24))/(1000*60*60));
+let m=Math.floor((distance%(1000*60*60))/(1000*60));
+let s=Math.floor((distance%(1000*60))/1000);
+
+document.getElementById("timer").innerHTML=
+"До повышения цен осталось "+
+String(h).padStart(2,"0")+":"+
+String(m).padStart(2,"0")+":"+
+String(s).padStart(2,"0");
+}
+
+setInterval(updateTimer,1000);
+updateTimer();
+
+</script>
+
+</body>
+  </html>
